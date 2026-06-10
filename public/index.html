@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gene Search</title>
+</head>
+<style>
+  #resultBox {
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid #ccc;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 6px;
+  }
+
+  #output {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    margin-top: 0;
+    color: #666;
+  }
+</style>
+<body>
+<h1>Feature Context Constraint Builder</h1>
+<p class="subtitle">
+  Search for a gene and generate a FeatureContextConstraint JSON payload.
+</p>
+  <input id="query" placeholder="Enter gene name" />
+
+  <button id="go">Go</button>
+
+<div id="resultBox">
+  <button id="copy" disabled>Copy JSON</button>
+  <pre id="output"></pre>
+</div>
+
+<script>
+  const output = document.getElementById("output");
+  const copyButton = document.getElementById("copy");
+
+  let latestJson = "";
+
+  document.getElementById("go").addEventListener("click", search);
+  copyButton.addEventListener("click", copyJson);
+
+  async function search() {
+    const q = document.getElementById("query").value;
+
+    output.textContent = "Loading...";
+    copyButton.disabled = true;
+
+    const response = await fetch(`/api/gene/search?q=${encodeURIComponent(q)}`);
+    const data = await response.json();
+
+    latestJson = JSON.stringify(data, null, 2);
+    output.textContent = latestJson;
+    copyButton.disabled = false;
+  }
+
+  async function copyJson() {
+    await navigator.clipboard.writeText(latestJson);
+    copyButton.textContent = "Copied!";
+
+    setTimeout(() => {
+      copyButton.textContent = "Copy JSON";
+    }, 1000);
+  }
+</script>
+</body>
+</html>
